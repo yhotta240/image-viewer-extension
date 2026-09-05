@@ -21,7 +21,7 @@ import { logError, logWarn } from "../utils/logger";
 import { getStorage, setStorage } from "../utils/storage";
 import { findImageIndex, type ViewerImage } from "./collector";
 import { downloadCurrentImage, downloadImagesZip } from "./download";
-import viewerStyle from "./viewer.css";
+import viewerStyle from "./viewer.css?inline";
 import { ImageInfoPanel } from "./viewer-info";
 import { ViewerShareMenu } from "./viewer-share";
 

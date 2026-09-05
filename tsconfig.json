@@ -2,14 +2,16 @@
   "compilerOptions": {
     "target": "ES2021",
     "lib": ["ES2021", "DOM"],
-    "types": ["chrome", "node"],
+    "types": ["chrome", "node", "vite/client"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "outDir": "dist",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "scripts/reload.ts", "src/background/dev.ts"]
+  "include": ["src", "scripts/reload.ts", "scripts/plugins", "vite.config.ts"]
 }
