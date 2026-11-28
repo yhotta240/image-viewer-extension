@@ -168,6 +168,7 @@ function setupMessages(): void {
 async function initialize(): Promise<void> {
   settings = await getSettings();
   viewer.loopImages = settings.loopImages !== false;
+  viewer.reverseImageDirection = settings.reverseImageDirection === true;
   enabled = await isEnabled();
   setupHoverActivation();
   setupAltClickActivation();
@@ -189,6 +190,7 @@ async function updateSettings(): Promise<void> {
   try {
     settings = await getSettings();
     viewer.loopImages = settings.loopImages !== false;
+    viewer.reverseImageDirection = settings.reverseImageDirection === true;
     if (viewer.open) startImageObservation();
     if (!settings.showHoverButton) viewer.scheduleHoverHide();
   } catch (error) {

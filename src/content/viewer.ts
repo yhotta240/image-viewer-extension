@@ -111,6 +111,7 @@ function appendLucideIcon(button: HTMLButtonElement, icon: IconNode, size: numbe
 
 export class ImageViewer {
   loopImages = true;
+  private imageDirectionReversed = false;
   private readonly host: HTMLDivElement;
   private readonly hoverHost: HTMLDivElement;
   private readonly elements: ViewerElements;
@@ -151,6 +152,19 @@ export class ImageViewer {
   private galleryLayoutFrame: number | undefined;
   private galleryScrollPending = false;
   private readonly galleryItems = new Map<string, HTMLButtonElement>();
+
+  get reverseImageDirection(): boolean {
+    return this.imageDirectionReversed;
+  }
+
+  set reverseImageDirection(reverse: boolean) {
+    this.imageDirectionReversed = reverse;
+    const { prev, next } = this.elements;
+    prev.title = reverse ? "次の画像" : "前の画像";
+    next.title = reverse ? "前の画像" : "次の画像";
+    prev.setAttribute("aria-label", prev.title);
+    next.setAttribute("aria-label", next.title);
+  }
 
   constructor(private readonly onClose?: CloseHandler) {
     const { viewerHost, viewerShadow, hoverHost, hoverShadow } = createHosts();
@@ -629,7 +643,7 @@ export class ImageViewer {
           this.wheelCooldown = false;
           this.wheelCooldownTimer = undefined;
         }, WHEEL_COOLDOWN_MS);
-        this.move(delta);
+        this.move(delta, false);
       },
       { passive: false },
     );
@@ -757,8 +771,9 @@ export class ImageViewer {
     viewer.addEventListener("pointercancel", finishPointer);
   }
 
-  private move(delta: number): void {
+  private move(delta: number, horizontal = true): void {
     if (!this.isOpen || this.galleryVisible || this.images.length === 0) return;
+    if (horizontal && this.imageDirectionReversed) delta = -delta;
     const nextIndex = this.index + delta;
     if (!this.loopImages && (nextIndex < 0 || nextIndex >= this.images.length)) return;
     this.index = (this.index + delta + this.images.length) % this.images.length;
