@@ -109,9 +109,9 @@ function getElementSize(
   element: HTMLElement | undefined,
   preferDisplayedImageSize = false,
 ): ImageSize {
-  if (preferDisplayedImageSize && element) return element.getBoundingClientRect();
   if (element instanceof HTMLImageElement && element.currentSrc) {
     if (element.naturalWidth === 0 || element.naturalHeight === 0) return null;
+    if (preferDisplayedImageSize) return element.getBoundingClientRect();
     return {
       width: element.naturalWidth,
       height: element.naturalHeight,
@@ -205,18 +205,19 @@ export function observeViewerImages(
   let disconnected = false;
 
   const getSize = (candidate: RawCandidate, url: string): ImageSize => {
-    const elementSize = getElementSize(candidate.element, settings.preferDisplayedImageSize);
-    if (
+    const elementSize = getElementSize(candidate.element);
+    const size =
       elementSize &&
-      (settings.preferDisplayedImageSize ||
-        normalizeUrl(url) ===
-          normalizeUrl(
-            candidate.element instanceof HTMLImageElement ? candidate.element.currentSrc : "",
-          ))
-    ) {
-      return elementSize;
-    }
-    return probes.get(normalizeUrl(url))?.size ?? null;
+      normalizeUrl(url) ===
+        normalizeUrl(
+          candidate.element instanceof HTMLImageElement ? candidate.element.currentSrc : "",
+        )
+        ? elementSize
+        : (probes.get(normalizeUrl(url))?.size ?? null);
+    if (!size || size.width <= 0 || size.height <= 0) return null;
+    return settings.preferDisplayedImageSize
+      ? (candidate.element?.getBoundingClientRect() ?? null)
+      : size;
   };
 
   const publish = (): void => {
