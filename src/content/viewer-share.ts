@@ -82,7 +82,7 @@ export class ViewerShareMenu {
 
     this.button.addEventListener("click", (event) => {
       event.stopPropagation();
-      this.setMenuOpen(this.menu.hidden);
+      this.setMenuOpen(Boolean(this.menu.hidden));
     });
     this.imageTarget.addEventListener("click", () => this.setTarget("image"));
     this.pageTarget.addEventListener("click", () => this.setTarget("page"));

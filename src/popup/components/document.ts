@@ -14,7 +14,11 @@ const MARKDOWN_CLASS_MAP: Record<string, string> = {
   ul: "md-ul",
   ol: "md-ol",
   li: "md-li",
+  table: "table table-bordered table-striped align-middle",
 };
+
+const TIP_BLOCKQUOTE_PATTERN =
+  /<blockquote>\s*<p>\[!TIP\]\s*([\s\S]*?)<\/p>([\s\S]*?)<\/blockquote>/g;
 
 /**
  * ドキュメントタブをセットアップする
@@ -50,7 +54,7 @@ function createAccordionHTML(docs: DocItem[]): string {
       const collapseClass = expanded ? "show" : "";
       const buttonClass = expanded ? "" : "collapsed";
       const ariaExpanded = expanded ? "true" : "false";
-      const styledContent = applyMarkdownClassMap(doc.content);
+      const styledContent = renderDocumentContent(doc.content);
 
       return `
       <div class="accordion-item">
@@ -74,7 +78,29 @@ function createAccordionHTML(docs: DocItem[]): string {
 }
 
 /**
- * Markdown のタグにクラスを付与する
+ * MarkdownのHTMLをポップアップ用のDOMへ整形する
+ */
+function renderDocumentContent(html: string): string {
+  return applyMarkdownClassMap(replaceTipBlockquotes(html));
+}
+
+/**
+ * TIPマーカー付きの引用をTIP用のblockquoteへ変換する
+ */
+function replaceTipBlockquotes(html: string): string {
+  return html.replace(
+    TIP_BLOCKQUOTE_PATTERN,
+    (_match, firstParagraph: string, remainingContent: string) => {
+      const firstParagraphHtml = firstParagraph ? `<p>${firstParagraph}</p>` : "";
+      const tipLabelHtml = '<strong><i class="bi bi-lightbulb" aria-hidden="true"></i>Tip</strong>';
+
+      return `<blockquote class="md-tip">${tipLabelHtml}${firstParagraphHtml}${remainingContent}</blockquote>`;
+    },
+  );
+}
+
+/**
+ * Markdownのタグにポップアップ用クラスを付与する
  */
 function applyMarkdownClassMap(html: string): string {
   return Object.entries(MARKDOWN_CLASS_MAP).reduce((result, [tag, className]) => {
