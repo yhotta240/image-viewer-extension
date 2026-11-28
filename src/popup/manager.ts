@@ -32,6 +32,7 @@ export class PopupManager {
   private showHoverButtonElement: HTMLInputElement | null;
   private scrollToImageOnCloseElement: HTMLInputElement | null;
   private loopImagesElement: HTMLInputElement | null;
+  private reverseImageDirectionElement: HTMLSelectElement | null;
 
   constructor() {
     this.panel = new PopupPanel();
@@ -53,6 +54,9 @@ export class PopupManager {
       "scroll-to-image-on-close",
     ) as HTMLInputElement | null;
     this.loopImagesElement = document.getElementById("loop-images") as HTMLInputElement | null;
+    this.reverseImageDirectionElement = document.getElementById(
+      "reverse-image-direction",
+    ) as HTMLSelectElement | null;
 
     this.initialize();
   }
@@ -95,6 +99,9 @@ export class PopupManager {
         this.scrollToImageOnCloseElement.checked = this.settings.scrollToImageOnClose === true;
       if (this.loopImagesElement)
         this.loopImagesElement.checked = this.settings.loopImages !== false;
+      if (this.reverseImageDirectionElement)
+        this.reverseImageDirectionElement.value =
+          this.settings.reverseImageDirection === true ? "left" : "right";
     } catch (err) {
       console.error("error", err);
       await this.showLog("設定の読み込みに失敗しました", "error", err);
@@ -205,6 +212,15 @@ export class PopupManager {
         { loopImages: enabled },
         `画像のループを${enabled ? "有効" : "無効"}にしました`,
         "画像のループ設定の保存に失敗しました",
+      );
+    });
+
+    this.reverseImageDirectionElement?.addEventListener("change", async (event) => {
+      const reverse = (event.target as HTMLSelectElement).value === "left";
+      await this.updateSettings(
+        { reverseImageDirection: reverse },
+        `次の画像へ進む方向を${reverse ? "左" : "右"}にしました`,
+        "画像の送り方向の保存に失敗しました",
       );
     });
 

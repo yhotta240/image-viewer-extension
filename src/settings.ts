@@ -6,6 +6,7 @@ export type ImageViewerSettings = {
   initialView: "preview" | "gallery";
   scrollToImageOnClose: boolean;
   loopImages: boolean;
+  reverseImageDirection: boolean;
 };
 
 export type Settings = ImageViewerSettings & {
@@ -20,4 +21,5 @@ export const DEFAULT_SETTINGS: Settings = {
   initialView: "preview",
   scrollToImageOnClose: false,
   loopImages: true,
+  reverseImageDirection: false,
 };
