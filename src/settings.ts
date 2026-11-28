@@ -1,5 +1,6 @@
 export type ImageViewerSettings = {
   minImageSize: number;
+  preferDisplayedImageSize: boolean;
   includeBackgroundImages: boolean;
   showHoverButton: boolean;
   initialView: "preview" | "gallery";
@@ -13,6 +14,7 @@ export type Settings = ImageViewerSettings & {
 
 export const DEFAULT_SETTINGS: Settings = {
   minImageSize: 200,
+  preferDisplayedImageSize: false,
   includeBackgroundImages: true,
   showHoverButton: true,
   initialView: "preview",
