@@ -98,7 +98,7 @@ function setupHoverActivation(): void {
       !enabled ||
       !settings.showHoverButton ||
       viewer.open ||
-      !isPotentialImageElement(image, settings.minImageSize)
+      !isPotentialImageElement(image, settings.minImageSize, settings.preferDisplayedImageSize)
     ) {
       return;
     }
@@ -146,7 +146,11 @@ function setupAltClickActivation(): void {
     (event) => {
       if (!enabled || !event.altKey || event.button !== 0) return;
       const image = getImageTarget(event.target);
-      if (!image || !isPotentialImageElement(image, settings.minImageSize)) return;
+      if (
+        !image ||
+        !isPotentialImageElement(image, settings.minImageSize, settings.preferDisplayedImageSize)
+      )
+        return;
       event.preventDefault();
       event.stopImmediatePropagation();
       openViewer(image.currentSrc || image.src);

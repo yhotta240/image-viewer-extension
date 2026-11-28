@@ -105,23 +105,30 @@ function collectRawCandidates(settings: ImageViewerSettings): RawCandidate[] {
   return candidates;
 }
 
-function getElementSize(candidate: RawCandidate): ImageSize {
-  if (candidate.element instanceof HTMLImageElement && candidate.element.currentSrc) {
-    if (candidate.element.naturalWidth === 0 || candidate.element.naturalHeight === 0) return null;
+function getElementSize(
+  element: HTMLElement | undefined,
+  preferDisplayedImageSize = false,
+): ImageSize {
+  if (preferDisplayedImageSize && element) return element.getBoundingClientRect();
+  if (element instanceof HTMLImageElement && element.currentSrc) {
+    if (element.naturalWidth === 0 || element.naturalHeight === 0) return null;
     return {
-      width: candidate.element.naturalWidth,
-      height: candidate.element.naturalHeight,
+      width: element.naturalWidth,
+      height: element.naturalHeight,
     };
   }
   return null;
 }
 
-export function isPotentialImageElement(element: HTMLImageElement, minImageSize: number): boolean {
+export function isPotentialImageElement(
+  element: HTMLImageElement,
+  minImageSize: number,
+  preferDisplayedImageSize = false,
+): boolean {
   return (
     Boolean(toSafeUrl(element.currentSrc || element.src)) &&
     hasVisibleArea(element) &&
-    element.naturalWidth >= minImageSize &&
-    element.naturalHeight >= minImageSize
+    isLargeEnough(getElementSize(element, preferDisplayedImageSize), minImageSize)
   );
 }
 
@@ -149,7 +156,10 @@ function toViewerImages(candidates: RawCandidate[]): ViewerImage[] {
 
 export function collectLoadedViewerImages(settings: ImageViewerSettings): ViewerImage[] {
   const candidates = collectImageCandidates().filter((candidate) =>
-    isLargeEnough(getElementSize(candidate), settings.minImageSize),
+    isLargeEnough(
+      getElementSize(candidate.element, settings.preferDisplayedImageSize),
+      settings.minImageSize,
+    ),
   );
   return toViewerImages(candidates);
 }
@@ -195,13 +205,14 @@ export function observeViewerImages(
   let disconnected = false;
 
   const getSize = (candidate: RawCandidate, url: string): ImageSize => {
-    const elementSize = getElementSize(candidate);
+    const elementSize = getElementSize(candidate.element, settings.preferDisplayedImageSize);
     if (
       elementSize &&
-      normalizeUrl(url) ===
-        normalizeUrl(
-          candidate.element instanceof HTMLImageElement ? candidate.element.currentSrc : "",
-        )
+      (settings.preferDisplayedImageSize ||
+        normalizeUrl(url) ===
+          normalizeUrl(
+            candidate.element instanceof HTMLImageElement ? candidate.element.currentSrc : "",
+          ))
     ) {
       return elementSize;
     }
@@ -315,6 +326,8 @@ export function observeViewerImages(
       "src",
       "srcset",
       "sizes",
+      "width",
+      "height",
       "href",
       "data-src",
       "data-srcset",

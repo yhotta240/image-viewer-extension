@@ -27,6 +27,7 @@ export class PopupManager {
   private enabledElement: HTMLInputElement | null;
   private initialViewElement: HTMLSelectElement | null;
   private minImageSizeElement: HTMLInputElement | null;
+  private preferDisplayedImageSizeElement: HTMLInputElement | null;
   private includeBackgroundImagesElement: HTMLInputElement | null;
   private showHoverButtonElement: HTMLInputElement | null;
   private scrollToImageOnCloseElement: HTMLInputElement | null;
@@ -39,6 +40,9 @@ export class PopupManager {
     this.enabledElement = document.getElementById("enabled") as HTMLInputElement | null;
     this.initialViewElement = document.getElementById("initial-view") as HTMLSelectElement | null;
     this.minImageSizeElement = document.getElementById("min-image-size") as HTMLInputElement | null;
+    this.preferDisplayedImageSizeElement = document.getElementById(
+      "prefer-displayed-image-size",
+    ) as HTMLInputElement | null;
     this.includeBackgroundImagesElement = document.getElementById(
       "include-background-images",
     ) as HTMLInputElement | null;
@@ -79,6 +83,9 @@ export class PopupManager {
           this.settings.initialView === "gallery" ? "gallery" : "preview";
       if (this.minImageSizeElement)
         this.minImageSizeElement.value = String(this.settings.minImageSize);
+      if (this.preferDisplayedImageSizeElement)
+        this.preferDisplayedImageSizeElement.checked =
+          this.settings.preferDisplayedImageSize === true;
       if (this.includeBackgroundImagesElement) {
         this.includeBackgroundImagesElement.checked = this.settings.includeBackgroundImages;
       }
@@ -153,6 +160,15 @@ export class PopupManager {
         { minImageSize: value },
         "最小画像サイズを保存しました",
         "最小画像サイズの保存に失敗しました",
+      );
+    });
+
+    this.preferDisplayedImageSizeElement?.addEventListener("change", async (event) => {
+      const enabled = (event.target as HTMLInputElement).checked;
+      await this.updateSettings(
+        { preferDisplayedImageSize: enabled },
+        `画像サイズの判定に${enabled ? "表示サイズ" : "元の画像サイズ"}を使う設定を保存しました`,
+        "画像サイズの判定設定の保存に失敗しました",
       );
     });
 
